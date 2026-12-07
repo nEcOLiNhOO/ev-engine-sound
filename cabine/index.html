@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#070b10">
+<title>Cabine</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23c4f46c%22/%3E%3Cpath d=%22M12 8v16l12-8z%22 fill=%22%23070b10%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">CABINE<span class="ver">v1</span></div>
+    <nav class="tabs" role="tablist" aria-label="Secções">
+      <button role="tab" data-tab="radio" aria-selected="true">Rádio</button>
+      <button role="tab" data-tab="youtube" aria-selected="false">YouTube</button>
+      <button role="tab" data-tab="tv" aria-selected="false">TV</button>
+      <button role="tab" data-tab="games" aria-selected="false">Jogos</button>
+    </nav>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <main class="views">
+    <!-- RÁDIO -->
+    <section class="view" id="view-radio" role="tabpanel">
+      <aside class="side">
+        <div class="seg col" id="radioModes">
+          <button data-mode="pt" aria-pressed="true">Portugal</button>
+          <button data-mode="fav" aria-pressed="false">Favoritas</button>
+          <button data-mode="recent" aria-pressed="false">Recentes</button>
+          <button data-mode="search" aria-pressed="false">Pesquisar</button>
+        </div>
+        <label class="check"><input type="checkbox" id="httpsOnly" checked> <span>Só ligações seguras (https)</span></label>
+        <p class="hint">A rádio pode tocar em andamento.</p>
+      </aside>
+      <div class="content">
+        <div id="radioSearch" class="searchbox" hidden>
+          <form id="radioForm" class="searchrow" autocomplete="off">
+            <input id="radioQuery" type="search" placeholder="Nome da rádio" aria-label="Pesquisa">
+            <button type="submit" class="primary">Procurar</button>
+          </form>
+          <div class="seg tri" id="searchBy">
+            <button data-by="name" aria-pressed="true">Nome</button>
+            <button data-by="country" aria-pressed="false">País</button>
+            <button data-by="tag" aria-pressed="false">Género</button>
+          </div>
+          <div class="chips" id="radioChips"></div>
+        </div>
+        <div class="status" id="radioStatus" role="status"></div>
+        <div class="scroll" id="radioScroll">
+          <div id="radioPinnedWrap"><h2 class="rowtitle">Rádios portuguesas</h2><div class="grid" id="radioPinned"></div><h2 class="rowtitle">Mais ouvidas em Portugal</h2></div>
+          <div class="grid" id="radioList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUTUBE -->
+    <section class="view" id="view-youtube" role="tabpanel" hidden>
+      <div class="playerCol">
+        <div class="parked">Vídeo só com o carro parado</div>
+        <div class="screen" id="ytScreen"><div class="placeholder">Escolhe um canal ou cola um link do YouTube.</div></div>
+        <form id="ytForm" class="searchrow" autocomplete="off">
+          <input id="ytInput" type="text" placeholder="Cola aqui um link do YouTube" aria-label="Link do YouTube">
+          <button type="submit" class="primary">Ver</button>
+        </form>
+        <div class="row2">
+          <button id="ytFav" disabled><svg class="ic"><use href="#i-star"/></svg> Guardar</button>
+          <button id="ytStop" disabled><svg class="ic"><use href="#i-stop"/></svg> Parar</button>
+        </div>
+        <div class="status" id="ytStatus" role="status"></div>
+      </div>
+      <div class="scroll rows" id="ytRows"></div>
+    </section>
+
+    <!-- TV -->
+    <section class="view" id="view-tv" role="tabpanel" hidden>
+      <div class="playerCol">
+        <div class="parked">Vídeo só com o carro parado</div>
+        <div class="screen" id="tvScreen"><div class="placeholder">Escolhe um canal.</div></div>
+        <div class="row2">
+          <div class="nowtv" id="tvNow">Nenhum canal</div>
+          <button id="tvStop" disabled><svg class="ic"><use href="#i-stop"/></svg> Parar</button>
+        </div>
+        <div class="status" id="tvStatus" role="status"></div>
+      </div>
+      <div class="scroll rows" id="tvList"></div>
+    </section>
+
+    <!-- JOGOS -->
+    <section class="view" id="view-games" role="tabpanel" hidden>
+      <aside class="side">
+        <div class="seg col" id="gameMenu">
+          <button data-game="g2048" aria-pressed="true">2048</button>
+          <button data-game="c4" aria-pressed="false">4 em Linha</button>
+          <button data-game="mem" aria-pressed="false">Memória</button>
+          <button data-game="snake" aria-pressed="false">Cobra</button>
+        </div>
+        <div class="gameinfo" id="gameInfo"></div>
+        <button id="gameNew" class="primary big">Novo jogo</button>
+      </aside>
+      <div class="content gamearea" id="gameArea"></div>
+    </section>
+  </main>
+
+  <footer class="player" id="player">
+    <div class="np">
+      <div class="np-logo" id="npLogo"></div>
+      <div class="np-text"><div class="np-name" id="npName">Nenhuma rádio</div><div class="np-sub" id="npSub">Toca numa rádio para começar</div></div>
+    </div>
+    <div class="ctrls">
+      <button class="iconbtn" id="pPrev" aria-label="Favorita anterior"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button class="iconbtn play" id="pPlay" aria-label="Tocar"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="iconbtn" id="pNext" aria-label="Favorita seguinte"><svg class="ic"><use href="#i-next"/></svg></button>
+      <button class="iconbtn" id="pFav" aria-label="Favorita" aria-pressed="false"><svg class="ic"><use href="#i-star"/></svg></button>
+    </div>
+    <div class="vol">
+      <button class="iconbtn" id="vDown" aria-label="Baixar volume">−</button>
+      <output id="vOut">80</output>
+      <button class="iconbtn" id="vUp" aria-label="Subir volume">+</button>
+    </div>
+  </footer>
+</div>
+<audio id="radioAudio" preload="none"></audio>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/radio.js"></script>
+<script src="js/video.js"></script>
+<script src="js/games.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
