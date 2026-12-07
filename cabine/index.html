@@ -5,36 +5,98 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#070b10">
+<meta name="description" content="Cabine: rádio, podcasts, TV, meteorologia, Wikipédia, jogos e ferramentas para o browser do carro. Grátis, sem contas.">
 <title>Cabine</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23c4f46c%22/%3E%3Cpath d=%22M12 8v16l12-8z%22 fill=%22%23070b10%22/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- controlos (cheios) -->
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z" fill="currentColor"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z" fill="currentColor"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z" fill="currentColor"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" fill="currentColor"/></symbol>
+  <!-- linhas -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></g></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></g></symbol>
+  <symbol id="i-rew" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.5V8h4.5"/></g></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14M3.5 14.5 7 18l3.5-3.5M17 20V6M13.5 9.5 17 6l3.5 3.5"/></g></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></g></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></g><g fill="currentColor"><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="15.5" r="1.5"/><circle cx="12" cy="12" r="1.5"/></g></symbol>
+  <!-- apps -->
+  <symbol id="a-radio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12.5" rx="2.5"/><path d="M7 8 17 3.5"/><circle cx="15.5" cy="14.2" r="3"/><path d="M6.5 12h3.5M6.5 15h3.5M6.5 18h3.5"/></g></symbol>
+  <symbol id="a-podcasts" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5M8.5 21.5h7"/></g></symbol>
+  <symbol id="a-youtube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor"/></g></symbol>
+  <symbol id="a-tv" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="12.5" rx="2"/><path d="M8 2.5l4 4 4-4M7.5 22h9"/></g></symbol>
+  <symbol id="a-weather" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3"/><path d="M8.5 2v1.3M2.5 8h1.3M4.3 3.8l.9.9M12.7 3.8l-.9.9"/><path d="M7.5 20.5h9.5a4 4 0 0 0 .3-8 5 5 0 0 0-9.4 1.6 3.2 3.2 0 0 0-.4 6.4z"/></g></symbol>
+  <symbol id="a-wiki" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 4.5H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5h-6zM20.5 4.5H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6z"/></g></symbol>
+  <symbol id="a-games" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a3 3 0 0 1-5.3 1.2L14.5 15h-5L8 17.2A3 3 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7z"/><path d="M7.5 10v3.5M5.8 11.8h3.4"/></g><circle cx="16" cy="10.5" r="1.1" fill="currentColor"/><circle cx="18" cy="13" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="a-tools" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6.5h8v3H8zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></g></symbol>
+  <symbol id="a-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.3"/></g></symbol>
+  <!-- tempo (cores próprias) -->
+  <symbol id="w-sun" viewBox="0 0 64 64"><g stroke="#ffd170" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g><circle cx="32" cy="32" r="12" fill="#ffd170"/></symbol>
+  <symbol id="w-moon" viewBox="0 0 64 64"><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#e8e6b8"/></symbol>
+  <symbol id="w-cloud" viewBox="0 0 64 64"><path d="M18 50h28a11 11 0 0 0 .8-22A15 15 0 0 0 18 31a9.5 9.5 0 0 0 0 19z" fill="#a9bccb"/></symbol>
+  <symbol id="w-partly" viewBox="0 0 64 64"><g stroke="#ffd170" stroke-width="3.5" stroke-linecap="round"><path d="M24 6v5M8 22h5M12.7 10.7l3.5 3.5M35.3 10.7l-3.5 3.5"/></g><circle cx="24" cy="22" r="9" fill="#ffd170"/><path d="M22 52h26a10 10 0 0 0 .7-20A14 14 0 0 0 22 35a8.5 8.5 0 0 0 0 17z" fill="#c3d1dc"/></symbol>
+  <symbol id="w-partly-night" viewBox="0 0 64 64"><path d="M30 6a15 15 0 1 0 10 23A12 12 0 0 1 30 6z" fill="#e8e6b8"/><path d="M22 54h26a10 10 0 0 0 .7-20A14 14 0 0 0 22 37a8.5 8.5 0 0 0 0 17z" fill="#a9bccb"/></symbol>
+  <symbol id="w-fog" viewBox="0 0 64 64"><path d="M18 36h28a10 10 0 0 0 .7-20A14 14 0 0 0 18 19a8.5 8.5 0 0 0 0 17z" fill="#a9bccb"/><g stroke="#8193a3" stroke-width="4" stroke-linecap="round"><path d="M12 44h40M18 52h30"/></g></symbol>
+  <symbol id="w-drizzle" viewBox="0 0 64 64"><path d="M18 40h28a10 10 0 0 0 .7-20A14 14 0 0 0 18 23a8.5 8.5 0 0 0 0 17z" fill="#a9bccb"/><g fill="#7bd9e7"><circle cx="22" cy="48" r="2.5"/><circle cx="32" cy="53" r="2.5"/><circle cx="42" cy="48" r="2.5"/></g></symbol>
+  <symbol id="w-rain" viewBox="0 0 64 64"><path d="M18 38h28a10 10 0 0 0 .7-20A14 14 0 0 0 18 21a8.5 8.5 0 0 0 0 17z" fill="#8fa3b4"/><g stroke="#7bd9e7" stroke-width="4" stroke-linecap="round"><path d="M22 44l-3 9M33 44l-3 9M44 44l-3 9"/></g></symbol>
+  <symbol id="w-showers" viewBox="0 0 64 64"><circle cx="20" cy="18" r="8" fill="#ffd170"/><path d="M20 40h26a10 10 0 0 0 .7-20A14 14 0 0 0 20 23a8.5 8.5 0 0 0 0 17z" fill="#a9bccb"/><g stroke="#7bd9e7" stroke-width="4" stroke-linecap="round"><path d="M26 46l-3 8M38 46l-3 8"/></g></symbol>
+  <symbol id="w-snow" viewBox="0 0 64 64"><path d="M18 38h28a10 10 0 0 0 .7-20A14 14 0 0 0 18 21a8.5 8.5 0 0 0 0 17z" fill="#a9bccb"/><g fill="#f2f6f8"><circle cx="22" cy="47" r="3"/><circle cx="32" cy="53" r="3"/><circle cx="42" cy="47" r="3"/></g></symbol>
+  <symbol id="w-storm" viewBox="0 0 64 64"><path d="M18 36h28a10 10 0 0 0 .7-20A14 14 0 0 0 18 19a8.5 8.5 0 0 0 0 17z" fill="#7f91a1"/><path d="M34 38l-9 13h7l-3 10 11-15h-7l4-8z" fill="#ffd170"/></symbol>
 </svg>
 
-<div class="app">
+<div class="app" id="app">
   <header class="topbar">
-    <div class="brand">CABINE<span class="ver">v1</span></div>
-    <nav class="tabs" role="tablist" aria-label="Secções">
-      <button role="tab" data-tab="radio" aria-selected="true">Rádio</button>
-      <button role="tab" data-tab="youtube" aria-selected="false">YouTube</button>
-      <button role="tab" data-tab="tv" aria-selected="false">TV</button>
-      <button role="tab" data-tab="games" aria-selected="false">Jogos</button>
-    </nav>
-    <div class="clock" id="clock">--:--</div>
+    <button class="homebtn" id="homeBtn" aria-label="Início"><svg class="ic"><use href="#i-home"/></svg><span class="brand">CABINE</span></button>
+    <h1 class="apptitle" id="appTitle">Início</h1>
+    <span class="netpill" id="netPill" hidden>Sem rede</span>
+    <div class="clock" id="clock" aria-live="off">--:--</div>
+    <button class="iconbtn sm" id="settingsBtn" aria-label="Definições"><svg class="ic"><use href="#a-settings"/></svg></button>
   </header>
 
-  <main class="views">
+  <main class="views" id="views">
+    <!-- INÍCIO -->
+    <section class="view" id="view-home" role="region" aria-label="Início">
+      <div class="homeside panel">
+        <div class="hello">
+          <div class="bigclock" id="homeClock">--:--</div>
+          <div class="homedate" id="homeDate"></div>
+        </div>
+        <button class="wxmini" id="homeWeather" data-go="weather" aria-label="Meteorologia">
+          <svg class="wxic"><use href="#w-cloud"/></svg>
+          <span class="wxt"><b id="homeTemp">--°</b><span id="homeWx">A carregar o tempo…</span></span>
+        </button>
+        <div class="continue" id="homeContinue"></div>
+      </div>
+      <div class="homemain">
+        <nav class="launcher" id="launcher" aria-label="Apps">
+          <button data-go="radio" class="app-radio"><svg class="aic"><use href="#a-radio"/></svg><b>Rádio</b><small>Portuguesas e do mundo</small></button>
+          <button data-go="podcasts" class="app-podcasts"><svg class="aic"><use href="#a-podcasts"/></svg><b>Podcasts</b><small>Procura e ouve</small></button>
+          <button data-go="youtube" class="app-youtube"><svg class="aic"><use href="#a-youtube"/></svg><b>YouTube</b><small>Só com o carro parado</small></button>
+          <button data-go="tv" class="app-tv"><svg class="aic"><use href="#a-tv"/></svg><b>TV</b><small>Só com o carro parado</small></button>
+          <button data-go="weather" class="app-weather"><svg class="aic"><use href="#a-weather"/></svg><b>Meteorologia</b><small>Agora e 7 dias</small></button>
+          <button data-go="wiki" class="app-wiki"><svg class="aic"><use href="#a-wiki"/></svg><b>Wikipédia</b><small>Pesquisa e lê</small></button>
+          <button data-go="games" class="app-games"><svg class="aic"><use href="#a-games"/></svg><b>Jogos</b><small>8 jogos</small></button>
+          <button data-go="tools" class="app-tools"><svg class="aic"><use href="#a-tools"/></svg><b>Ferramentas</b><small>Calculadora, conversor…</small></button>
+          <button data-go="settings" class="app-settings"><svg class="aic"><use href="#a-settings"/></svg><b>Definições</b><small>Preferências e dados</small></button>
+        </nav>
+        <div class="favrow" id="homeFavs"></div>
+      </div>
+    </section>
+
     <!-- RÁDIO -->
-    <section class="view" id="view-radio" role="tabpanel">
-      <aside class="side">
+    <section class="view" id="view-radio" role="region" aria-label="Rádio" hidden>
+      <aside class="side panel">
         <div class="seg col" id="radioModes">
           <button data-mode="pt" aria-pressed="true">Portugal</button>
           <button data-mode="fav" aria-pressed="false">Favoritas</button>
@@ -44,10 +106,10 @@
         <label class="check"><input type="checkbox" id="httpsOnly" checked> <span>Só ligações seguras (https)</span></label>
         <p class="hint">A rádio pode tocar em andamento.</p>
       </aside>
-      <div class="content">
+      <div class="content panel">
         <div id="radioSearch" class="searchbox" hidden>
           <form id="radioForm" class="searchrow" autocomplete="off">
-            <input id="radioQuery" type="search" placeholder="Nome da rádio" aria-label="Pesquisa">
+            <input id="radioQuery" type="search" placeholder="Nome da rádio" aria-label="Pesquisa de rádios">
             <button type="submit" class="primary">Procurar</button>
           </form>
           <div class="seg tri" id="searchBy">
@@ -65,9 +127,49 @@
       </div>
     </section>
 
+    <!-- PODCASTS -->
+    <section class="view two" id="view-podcasts" role="region" aria-label="Podcasts" hidden>
+      <div class="content panel">
+        <div id="podBrowse" class="col-fill">
+          <form id="podForm" class="searchrow" autocomplete="off">
+            <input id="podQuery" type="search" placeholder="Procurar podcasts" aria-label="Procurar podcasts">
+            <button type="submit" class="primary">Procurar</button>
+          </form>
+          <div class="chips" id="podChips"></div>
+          <div class="status" id="podStatus" role="status"></div>
+          <div class="scroll" id="podScroll"></div>
+        </div>
+        <div id="podShow" class="col-fill" hidden>
+          <div class="showhead">
+            <button class="iconbtn sm" id="podBack" aria-label="Voltar aos podcasts"><svg class="ic"><use href="#i-back"/></svg></button>
+            <div class="art sm" id="podShowArt"></div>
+            <div class="showtxt"><b id="podShowName"></b><span id="podShowAuthor"></span></div>
+            <button id="podSub" aria-pressed="false"><svg class="ic"><use href="#i-star"/></svg> Seguir</button>
+          </div>
+          <div class="status" id="podShowStatus" role="status"></div>
+          <div class="scroll" id="podEpisodes"></div>
+        </div>
+      </div>
+      <div class="playerCol panel podplayer" id="podPlayer">
+        <div class="art big" id="podArt"><svg class="ic"><use href="#a-podcasts"/></svg></div>
+        <div class="podmeta"><b id="podTitle">Nenhum episódio</b><span id="podShowLine">Escolhe um podcast e toca num episódio.</span></div>
+        <div class="seek">
+          <input type="range" id="podSeek" min="0" max="1000" value="0" step="1" aria-label="Posição no episódio" disabled>
+          <div class="times"><span id="podCur">0:00</span><span id="podDur">0:00</span></div>
+        </div>
+        <div class="podctrls">
+          <button class="iconbtn" id="podRew" aria-label="Recuar 15 segundos" disabled><svg class="ic"><use href="#i-rew"/></svg><small>15</small></button>
+          <button class="iconbtn play" id="podPlay" aria-label="Tocar" disabled><svg class="ic"><use href="#i-play"/></svg></button>
+          <button class="iconbtn" id="podFwd" aria-label="Avançar 30 segundos" disabled><svg class="ic"><use href="#i-fwd"/></svg><small>30</small></button>
+          <button class="iconbtn speed" id="podSpeed" aria-label="Velocidade" disabled>1×</button>
+        </div>
+        <p class="hint">Os podcasts podem tocar em andamento. A posição fica guardada para retomares.</p>
+      </div>
+    </section>
+
     <!-- YOUTUBE -->
-    <section class="view" id="view-youtube" role="tabpanel" hidden>
-      <div class="playerCol">
+    <section class="view two" id="view-youtube" role="region" aria-label="YouTube" hidden>
+      <div class="playerCol panel">
         <div class="parked">Vídeo só com o carro parado</div>
         <div class="screen" id="ytScreen"><div class="placeholder">Escolhe um canal ou cola um link do YouTube.</div></div>
         <form id="ytForm" class="searchrow" autocomplete="off">
@@ -80,12 +182,12 @@
         </div>
         <div class="status" id="ytStatus" role="status"></div>
       </div>
-      <div class="scroll rows" id="ytRows"></div>
+      <div class="scroll rows panel" id="ytRows"></div>
     </section>
 
     <!-- TV -->
-    <section class="view" id="view-tv" role="tabpanel" hidden>
-      <div class="playerCol">
+    <section class="view two" id="view-tv" role="region" aria-label="TV" hidden>
+      <div class="playerCol panel">
         <div class="parked">Vídeo só com o carro parado</div>
         <div class="screen" id="tvScreen"><div class="placeholder">Escolhe um canal.</div></div>
         <div class="row2">
@@ -95,52 +197,134 @@
         <div class="status" id="tvStatus" role="status"></div>
         <a class="play-link" id="tvPlayPage" hidden target="_blank" rel="noopener">Abrir no RTP Play</a>
       </div>
-      <div class="scroll rows" id="tvList"></div>
+      <div class="scroll rows panel" id="tvList"></div>
+    </section>
+
+    <!-- METEOROLOGIA -->
+    <section class="view two" id="view-weather" role="region" aria-label="Meteorologia" hidden>
+      <div class="content panel wxnow" id="wxNow">
+        <div class="wxplace">
+          <div class="wxname"><b id="wxName">—</b><span id="wxUpdated"></span></div>
+          <button id="wxLocate"><svg class="ic"><use href="#i-locate"/></svg> Aqui</button>
+        </div>
+        <div class="wxcur" id="wxCur"><div class="placeholder">A carregar…</div></div>
+        <form id="wxForm" class="searchrow" autocomplete="off">
+          <input id="wxQuery" type="search" placeholder="Outra localidade" aria-label="Procurar localidade">
+          <button type="submit" class="primary"><svg class="ic"><use href="#i-search"/></svg></button>
+        </form>
+        <div class="chips" id="wxPlaces"></div>
+        <div class="status" id="wxStatus" role="status"></div>
+      </div>
+      <div class="scroll rows panel" id="wxFuture"></div>
+    </section>
+
+    <!-- WIKIPÉDIA -->
+    <section class="view two wiki" id="view-wiki" role="region" aria-label="Wikipédia" hidden>
+      <div class="content panel" id="wikiList">
+        <form id="wikiForm" class="searchrow" autocomplete="off">
+          <input id="wikiQuery" type="search" placeholder="Procurar na Wikipédia" aria-label="Procurar na Wikipédia">
+          <button type="submit" class="primary"><svg class="ic"><use href="#i-search"/></svg></button>
+        </form>
+        <div class="row2">
+          <button id="wikiRandom"><svg class="ic"><use href="#i-dice"/></svg> Ao calhas</button>
+          <button id="wikiRecentBtn">Lidos</button>
+        </div>
+        <div class="status" id="wikiStatus" role="status"></div>
+        <div class="scroll" id="wikiResults"></div>
+      </div>
+      <article class="content panel reader" id="wikiReader" aria-live="polite">
+        <div class="readerbar">
+          <button class="iconbtn sm" id="wikiBack" aria-label="Voltar à pesquisa"><svg class="ic"><use href="#i-back"/></svg></button>
+          <div class="readertitle" id="wikiTitle">Wikipédia em português</div>
+          <button class="iconbtn sm" id="wikiSmaller" aria-label="Letra mais pequena">A−</button>
+          <button class="iconbtn sm" id="wikiBigger" aria-label="Letra maior">A+</button>
+        </div>
+        <div class="scroll readerbody" id="wikiBody"><div class="placeholder">Procura um tema ou toca em «Ao calhas».</div></div>
+      </article>
     </section>
 
     <!-- JOGOS -->
-    <section class="view" id="view-games" role="tabpanel" hidden>
-      <aside class="side">
-        <div class="seg col" id="gameMenu">
+    <section class="view" id="view-games" role="region" aria-label="Jogos" hidden>
+      <aside class="side panel">
+        <div class="seg gamemenu" id="gameMenu">
           <button data-game="g2048" aria-pressed="true">2048</button>
           <button data-game="c4" aria-pressed="false">4 em Linha</button>
+          <button data-game="galo" aria-pressed="false">Galo</button>
+          <button data-game="forca" aria-pressed="false">Forca</button>
+          <button data-game="quiz" aria-pressed="false">Quiz</button>
+          <button data-game="sudoku" aria-pressed="false">Sudoku</button>
           <button data-game="mem" aria-pressed="false">Memória</button>
           <button data-game="snake" aria-pressed="false">Cobra</button>
         </div>
         <div class="gameinfo" id="gameInfo"></div>
         <button id="gameNew" class="primary big">Novo jogo</button>
       </aside>
-      <div class="content gamearea" id="gameArea"></div>
+      <div class="content panel gamearea" id="gameArea"></div>
+    </section>
+
+    <!-- FERRAMENTAS -->
+    <section class="view" id="view-tools" role="region" aria-label="Ferramentas" hidden>
+      <aside class="side panel">
+        <div class="seg col" id="toolMenu">
+          <button data-tool="calc" aria-pressed="true">Calculadora</button>
+          <button data-tool="conv" aria-pressed="false">Conversor</button>
+          <button data-tool="watch" aria-pressed="false">Cronómetro</button>
+          <button data-tool="timer" aria-pressed="false">Temporizador</button>
+          <button data-tool="draw" aria-pressed="false">Quadro</button>
+        </div>
+      </aside>
+      <div class="content panel toolarea" id="toolArea"></div>
+    </section>
+
+    <!-- DEFINIÇÕES -->
+    <section class="view one" id="view-settings" role="region" aria-label="Definições" hidden>
+      <div class="content panel scroll settings" id="settingsBody"></div>
     </section>
   </main>
 
-  <footer class="player" id="player">
-    <div class="np">
-      <div class="np-logo" id="npLogo"></div>
-      <div class="np-text"><div class="np-name" id="npName">Nenhuma rádio</div><div class="np-sub" id="npSub">Toca numa rádio para começar</div></div>
-    </div>
+  <footer class="player" id="player" aria-label="Leitor">
+    <button class="np" id="barOpen" aria-label="Abrir o que está a tocar">
+      <span class="np-logo" id="barLogo"><svg class="ic"><use href="#i-note"/></svg></span>
+      <span class="np-text"><span class="np-name" id="barTitle">Nada a tocar</span><span class="np-sub" id="barSub">Escolhe uma rádio ou um podcast</span></span>
+    </button>
     <div class="ctrls">
-      <button class="iconbtn" id="pPrev" aria-label="Favorita anterior"><svg class="ic"><use href="#i-prev"/></svg></button>
-      <button class="iconbtn play" id="pPlay" aria-label="Tocar"><svg class="ic"><use href="#i-play"/></svg></button>
-      <button class="iconbtn" id="pNext" aria-label="Favorita seguinte"><svg class="ic"><use href="#i-next"/></svg></button>
-      <button class="iconbtn" id="pFav" aria-label="Favorita" aria-pressed="false"><svg class="ic"><use href="#i-star"/></svg></button>
+      <button class="iconbtn" id="barPrev" aria-label="Anterior"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button class="iconbtn play" id="barPlay" aria-label="Tocar"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="iconbtn" id="barNext" aria-label="Seguinte"><svg class="ic"><use href="#i-next"/></svg></button>
+      <button class="iconbtn" id="barFav" aria-label="Favorita" aria-pressed="false"><svg class="ic"><use href="#i-star"/></svg></button>
     </div>
     <div class="vol">
       <button class="iconbtn" id="vDown" aria-label="Baixar volume">−</button>
-      <output id="vOut">80</output>
+      <output id="vOut" aria-label="Volume">80</output>
       <button class="iconbtn" id="vUp" aria-label="Subir volume">+</button>
     </div>
   </footer>
 </div>
 <audio id="radioAudio" preload="none"></audio>
+<audio id="podAudio" preload="metadata"></audio>
 <div class="toast" id="toast" role="alert" hidden></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modalbox panel">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <div class="row2"><button id="modalNo">Cancelar</button><button id="modalYes" class="primary">Confirmar</button></div>
+  </div>
+</div>
 
 <script src="js/core.js"></script>
+<script src="js/logic.js"></script>
 <script src="js/data.js"></script>
+<script src="js/data2.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/radio.js"></script>
+<script src="js/podcasts.js"></script>
 <script src="js/video.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/wiki.js"></script>
 <script src="js/games.js"></script>
+<script src="js/games2.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

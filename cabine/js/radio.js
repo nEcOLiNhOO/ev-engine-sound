@@ -7,7 +7,7 @@
   const S = {
     mirrors: C.mirrorList(null), mirrorIdx: 0, mode: 'pt', by: 'name',
     pinned: [], list: [], current: null, hls: null, wantPlay: false, retried: false,
-    err: '', httpsOnly: store.read('radio.httpsOnly', true), volume: store.read('radio.volume', 80)
+    err: '', httpsOnly: store.read('radio.httpsOnly', true)
   };
   const $ = id => document.getElementById(id);
 
@@ -159,7 +159,7 @@
       } else {
         audio.src = url;
       }
-      audio.volume = S.volume / 100;
+      audio.volume = U.volume.value / 100;
       await audio.play();
     } catch (e) {
       if (e && e.name === 'NotAllowedError') { S.wantPlay = false; updatePlayer('Toca em ▶ para tocar'); return; }
@@ -206,9 +206,10 @@
     if (!list.length) { U.toast('Ainda não há favoritas.', 'info'); return; }
     play(C.cycle(list, S.current && S.current.id, dir));
   }
-  function setVol(v) {
-    S.volume = Math.max(0, Math.min(100, v)); store.write('radio.volume', S.volume);
-    audio.volume = S.volume / 100; $('vOut').textContent = S.volume;
+  function setHttpsOnly(on) {
+    S.httpsOnly = !!on; store.write('radio.httpsOnly', S.httpsOnly);
+    const h = $('httpsOnly'); if (h) h.checked = S.httpsOnly;
+    renderCurrent();
   }
   function markPlaying() {
     document.querySelectorAll('#view-radio .tile').forEach(t => t.classList.toggle('playing', !!S.current && t.dataset.id === S.current.id));
@@ -217,20 +218,15 @@
     const st = S.current;
     if (!msg && S.err) { msg = S.err; err = true; }
     const on = S.wantPlay && !audio.paused;
-    $('npName').textContent = st ? (st.label || st.name) : 'Nenhuma rádio';
-    const s = $('npSub');
-    s.textContent = msg || (st ? (on ? 'A tocar' : 'Em pausa') + (sub(st) ? ' · ' + sub(st) : '') : 'Toca numa rádio para começar');
-    s.classList.toggle('err', !!err);
-    const p = $('pPlay'); p.classList.toggle('on', S.wantPlay); p.textContent = ''; p.appendChild(icon(S.wantPlay ? 'pause' : 'play'));
-    p.setAttribute('aria-label', S.wantPlay ? 'Pausa' : 'Tocar');
-    $('pFav').setAttribute('aria-pressed', String(!!st && store.has('radio.fav', st.id)));
-    $('pFav').disabled = !st;
     // Sem logótipos externos: carregar imagens dos sites das rádios fazia o Chrome bloquear (ORB) streams do mesmo domínio.
-    $('npLogo').textContent = st ? (st.label || st.name).replace(/^r[áa]dio\s+/i, '').trim().charAt(0).toUpperCase() : '';
+    U.bar.update('radio', st ? {
+      title: st.label || st.name,
+      sub: msg || ((on ? 'A tocar' : S.wantPlay ? 'A ligar…' : 'Em pausa') + (sub(st) ? ' · ' + sub(st) : '')),
+      err: !!err, playing: S.wantPlay, fav: store.has('radio.fav', st.id),
+      letter: (st.label || st.name).replace(/^r[áa]dio\s+/i, '').trim().charAt(0).toUpperCase()
+    } : null);
     markPlaying();
-    if ('mediaSession' in navigator && st) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({ title: st.label || st.name, artist: 'Cabine · Rádio' }); } catch (e) {}
-    }
+    if (window.CabineHome) window.CabineHome.refresh();
   }
 
   function init() {
@@ -239,23 +235,11 @@
     document.querySelectorAll('#searchBy button').forEach(b => b.addEventListener('click', () => setBy(b.dataset.by)));
     $('radioForm').addEventListener('submit', e => { e.preventDefault(); $('radioQuery').blur(); search($('radioQuery').value); });
     const h = $('httpsOnly'); h.checked = S.httpsOnly;
-    h.addEventListener('change', () => { S.httpsOnly = h.checked; store.write('radio.httpsOnly', S.httpsOnly); renderCurrent(); });
-    $('pPlay').addEventListener('click', toggle);
-    $('pPrev').addEventListener('click', () => step(-1));
-    $('pNext').addEventListener('click', () => step(1));
-    $('pFav').addEventListener('click', () => S.current && toggleFav(S.current));
-    $('vDown').addEventListener('click', () => setVol(S.volume - 10));
-    $('vUp').addEventListener('click', () => setVol(S.volume + 10));
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.setActionHandler('play', () => { if (!S.wantPlay) toggle(); });
-        navigator.mediaSession.setActionHandler('pause', () => { if (S.wantPlay) toggle(); });
-        navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
-        navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
-      } catch (e) {}
-    }
-    setVol(S.volume); setBy('name'); updatePlayer();
+    h.addEventListener('change', () => setHttpsOnly(h.checked));
+    U.volume.on(v => { audio.volume = v; });
+    U.bar.register('radio', { app: 'radio', toggle, prev: () => step(-1), next: () => step(1), fav: () => S.current && toggleFav(S.current) });
+    setBy('name'); updatePlayer();
     refreshMirrors(); setMode('pt');
   }
-  window.CabineRadio = { init, stop, play, state: S };
+  window.CabineRadio = { init, stop, play, toggle, toggleFav, setHttpsOnly, state: S };
 })();

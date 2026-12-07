@@ -174,9 +174,13 @@
   };
 
   const GAMES = { g2048: G2048, c4: C4, mem: MEM, snake: SNAKE };
+  // Outros ficheiros (games2.js) registam jogos aqui.
+  function register(id, game) { GAMES[id] = game; }
+  const kit = { get area() { return area; }, setInfo, pad, swipe };
   function select(id) {
     if (current) current.stop();
-    current = GAMES[id] || G2048;
+    if (!GAMES[id]) id = 'g2048';
+    current = GAMES[id];
     document.querySelectorAll('#gameMenu button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.game === id)));
     store.write('games.last', id);
     current.start();
@@ -187,6 +191,8 @@
     $('gameNew').addEventListener('click', () => current && current.start());
     document.addEventListener('keydown', e => {
       if ($('view-games').hidden || !current || !current.key) return;
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (current.rawKey && current.rawKey(e)) return;
       const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
       if (m) { e.preventDefault(); current.key(m); }
     });
@@ -194,5 +200,5 @@
   let started = false;
   function show() { if (!started) { started = true; select(store.read('games.last', 'g2048')); } else if (current === SNAKE && SNAKE.s && SNAKE.s.alive && !SNAKE.timer) { SNAKE.paused = true; SNAKE.pauseBtn.textContent = 'Continuar'; SNAKE.timer = setInterval(() => SNAKE.tick(), 160); } }
   function hide() { if (current === SNAKE) SNAKE.stop(); }
-  window.CabineGames = { init, show, hide, select };
+  window.CabineGames = { init, show, hide, select, register, kit };
 })();

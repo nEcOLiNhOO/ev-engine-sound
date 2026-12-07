@@ -1,30 +1,45 @@
-# Cabine v1
+# Cabine v2
 
-Entretenimento grátis para o browser do Tesla (Model 3, ecrã ~1180×800): **Rádio**, **YouTube**, **TV em direto** e **Jogos**.
+Entretenimento e utilidades grátis para o browser do Tesla (Model 3, ecrã ~1180×800), também em telemóvel e tablet ao alto.
+Tudo corre dentro do site: **Rádio**, **Podcasts**, **YouTube**, **TV em direto**, **Meteorologia**, **Wikipédia**, **Jogos** (8) e **Ferramentas** (calculadora, conversor, cronómetro, temporizador, quadro).
 Site estático: `index.html` + `css/` + `js/`, sem passo de compilação, sem servidor, sem contas e sem chaves de API.
-Inspirado no teslaplay.net, mas só com fontes oficiais e gratuitas.
+
+## O que há de novo na v2
+
+- **Ecrã inicial** com relógio, tempo de agora, «Continuar» (última rádio e último episódio, com um toque) e rádios favoritas; grelha de 9 apps com ícones próprios (SVG, sem emojis).
+- **Mini-leitor fixo** em baixo em todas as apps: mostra o que está a tocar (rádio ou podcast), tocar/pausa, anterior/seguinte (na rádio) ou −15 s/+30 s (no podcast), estrela e volume. Tocar no título abre a app. Teclas multimédia e volante (Media Session) também funcionam onde o browser as passa.
+- **Navegação por endereço**: `#/radio`, `#/podcasts`, `#/tempo`, `#/wiki`, `#/jogos`, `#/ferramentas`, `#/definicoes`… O botão «voltar» do browser funciona. O antigo `?tab=` continua a abrir a app certa.
+- **Definições**: só rádios https, menos animações, que app abre primeiro, apagar os dados (com confirmação) e «Atualizar a app».
+- **Funciona sem rede** para o essencial (service worker): a «casca» da app abre e os jogos e ferramentas funcionam; rádios, podcasts, TV e APIs precisam de rede e nunca passam pela cache.
+- Transições suaves, foco visível, botões ≥ 56–64 px, respeita «reduzir movimento» do sistema.
 
 ## Ficheiros
 
 | Ficheiro | Para quê |
 |---|---|
-| `index.html` | Página única, interface em português de Portugal |
-| `css/app.css` | Tema escuro, botões grandes (≥ 64 px), mesmo estilo do Impulso |
-| `js/core.js` | Lógica pura testável (rádio, favoritos, links YouTube, 2048, 4 em Linha, Memória, Cobra) |
-| `js/data.js` | Listas fixas: rádios fixadas (só IDs), canais de TV, filas do YouTube |
-| `js/ui.js` | Utilitários (armazenamento, avisos, carregamento do hls.js) |
-| `js/radio.js` | Rádio online (Radio Browser API) |
-| `js/video.js` | YouTube e TV em direto |
-| `js/games.js` | Jogos |
-| `js/app.js` | Separadores e arranque |
+| `index.html` | Página única: início, 9 apps, mini-leitor, ícones SVG |
+| `css/app.css` | Tema escuro do Impulso, 1180×800 e telemóvel/tablet ao alto |
+| `js/core.js` | Lógica pura da v1 (rádio, favoritos, YouTube, 2048, 4 em Linha, Memória, Cobra) |
+| `js/logic.js` | Lógica pura da v2 (rotas, tempo, podcasts, Wikipédia, calculadora, conversor, Galo, Forca, Quiz, Sudoku) |
+| `js/data.js` | Rádios fixadas (só IDs), canais de TV, filas do YouTube |
+| `js/data2.js` | Sugestões de podcasts, localidades, palavras da Forca (105) e perguntas do Quiz (87), escritas à mão |
+| `js/ui.js` | Utilitários: armazenamento, avisos, hls.js, um som de cada vez, mini-leitor, volume, confirmação |
+| `js/radio.js` · `js/podcasts.js` · `js/video.js` | Rádio · Podcasts · YouTube e TV |
+| `js/weather.js` · `js/wiki.js` | Meteorologia · Wikipédia |
+| `js/games.js` · `js/games2.js` | Jogos v1 · Galo, Forca, Quiz e Sudoku |
+| `js/tools.js` | Ferramentas |
+| `js/settings.js` | Definições e ecrã inicial |
+| `js/app.js` | Navegação, arranque e registo do service worker |
+| `sw.js` · `manifest.webmanifest` · `icon.svg` | Funcionar sem rede, instalar como app, ícone |
 | `vendor/hls.min.js` | Cópia local do hls.js 1.7.4 (Apache-2.0), usada se a CDN falhar |
-| `test.cjs` + `fixtures/` | Testes: `node test.cjs` (código de saída 0 = tudo bem) |
+| `test.cjs` + `fixtures/` | Testes: `node test.cjs` (código de saída 0 = tudo bem). As fixtures são respostas reais das APIs (7 dez 2026) |
 
 Para testar no computador: `python3 -m http.server` na pasta e abrir `http://localhost:8000`.
 O YouTube recusa tocar quando a página é aberta como ficheiro (`file://`): é preciso servi-la por http(s).
-Abrir diretamente num separador: `index.html?tab=radio|youtube|tv|games`.
 
 ## Rádio
+
+- Pode tocar em andamento. Favoritas, recentes e anterior/seguinte (entre favoritas) no mini-leitor.
 
 - Diretório: [Radio Browser](https://www.radio-browser.info/) (grátis, aberto). Usa `all.api.radio-browser.info/json/servers` para a lista de espelhos e tenta `de1`, `de2` e `all` por ordem, com 10 s de limite cada.
 - Separadores: Portugal (fixadas + mais votadas, `countrycode=PT`), Favoritas, Recentes, Pesquisar (nome, país ou género).
@@ -107,13 +122,51 @@ Postos de parte:
 | Euronews PT em HLS | O endereço conhecido dá 404. |
 | Listas IPTV (iptv-org e semelhantes) | Não usadas: fontes não confirmadas e canais pagos. |
 
+## Podcasts
+
+- Pesquisa: [iTunes Search API](https://performance-partners.apple.com/search-api) (`itunes.apple.com/search?media=podcast&country=PT`), grátis, sem chave, com CORS. Episódios: `lookup?id=…&entity=podcastEpisode` (até 60, mais recentes primeiro).
+- O áudio vem diretamente do servidor de cada podcast (Omny, Megaphone, Spreaker…). Endereços `http://` passam a `https://`; se o servidor não tiver https, o episódio aparece com a etiqueta HTTP e avisa que o browser o bloqueia.
+- Seguir podcasts, «Continuar a ouvir», posição guardada por episódio (retoma se ouviste mais de 15 s e faltam mais de 30 s), velocidade 0,75–2×, −15 s/+30 s, barra de posição.
+- Sugestões em botões (Expresso, Observador, Renascença, TSF…). O top de podcasts da Apple (`rss.marketingtools.apple.com`) dava erro 504 e não é usado.
+- Pode tocar em andamento.
+
+## Meteorologia
+
+- [Open-Meteo](https://open-meteo.com/) (grátis, sem chave, CC BY 4.0): agora (temperatura, sensação, vento, humidade), 24 horas e 7 dias, nascer e pôr do sol. Descrições WMO traduzidas para pt-PT; ícones próprios para dia e noite.
+- Localização: botão «Aqui» (pede autorização ao browser) ou pesquisa de localidade (`geocoding-api.open-meteo.com`, `language=pt`) e atalhos (Lisboa, Porto, Coimbra, Faro, Braga, Funchal). Por omissão: Lisboa.
+- Guarda a última previsão 20 min; sem rede mostra a última que tiver.
+
+## Wikipédia
+
+- Wikipédia em português (`pt.wikipedia.org/w/api.php`, `origin=*`): pesquisa, «Ao calhas» e «Lidos» (últimos 15).
+- Leitor com o texto do artigo (sem referências, ligações externas, bibliografia e afins), imagem principal e letra A−/A+.
+
+## Ferramentas
+
+- **Calculadora**: + − × ÷ ^ %, parênteses, vírgula decimal, histórico. Sem `eval` (analisador próprio).
+- **Conversor**: consumo elétrico (kWh/100 km, Wh/km, km/kWh, mi/kWh), velocidade, comprimento, temperatura, pressão dos pneus (bar, psi, kPa), peso e volume; mostra todas as unidades de uma vez.
+- **Cronómetro** com voltas e **Temporizador** com atalhos (1–45 min) e três apitos curtos no fim (Web Audio). Continuam a contar se mudares de app.
+- **Quadro** para desenhar com o dedo (6 cores, 3 espessuras, borracha).
+
 ## Jogos
 
-2048 (deslizar ou setas), 4 em Linha (2 jogadores), Memória (9 pares), Cobra (setas no ecrã ou deslizar). Escritos de raiz, sem ROMs nem emuladores. Recordes guardados no localStorage.
+8 jogos escritos de raiz, sem ROMs nem emuladores; recordes no localStorage:
+2048 (deslizar ou setas), 4 em Linha (2 jogadores), **Jogo do Galo** (contra a Cabine fácil/difícil ou 2 jogadores; a difícil nunca perde), **Forca** (6 categorias pt-PT, teclado no ecrã, acentos contam como a letra simples), **Quiz** (87 perguntas pt-PT em 7 categorias, 10 por ronda, respostas baralhadas), **Sudoku** (fácil/médio/difícil, sempre com solução única, ajuda, conflitos a vermelho, jogo guardado), Memória (9 pares) e Cobra.
 
 ## Regras do carro
 
-- Vídeo (YouTube e TV) marcado "Vídeo só com o carro parado". Não há truques para contornar o bloqueio de vídeo do Tesla em andamento.
-- Só um som de cada vez: começar um vídeo pausa a rádio; sair do separador de vídeo pára o vídeo.
+- Vídeo (YouTube e TV) marcado «Vídeo só com o carro parado». Não há truques para contornar o bloqueio de vídeo do Tesla em andamento.
+- Rádio e podcasts podem tocar em andamento.
+- Só um som de cada vez: um podcast pausa a rádio e vice-versa; começar um vídeo pausa os dois; sair da app de vídeo pára o vídeo.
 - O som só começa depois de um toque (regra dos browsers).
 - Se um módulo falhar (rede, API), os outros continuam e aparece um aviso em português.
+
+## O que pode não funcionar no browser do Tesla
+
+- **Localização («Aqui»)**: depende de o browser do carro dar a localização; se não der, usa a pesquisa de localidade.
+- **Funcionar sem rede**: precisa de service workers; se o browser não os suportar, a app funciona na mesma, só não abre sem rede.
+- **Podcasts só em http**: bloqueados (aparecem com a etiqueta HTTP).
+- **Apito do temporizador**: precisa de Web Audio e de um toque prévio na página (já acontece ao carregar em «Começar»).
+- **Teclas do volante**: dependem de o browser passar os comandos multimédia (Media Session) à página.
+- **Instalar como app**: o browser do Tesla não instala PWAs; no telemóvel dá para «Adicionar ao ecrã principal».
+
