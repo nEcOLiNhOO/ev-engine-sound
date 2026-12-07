@@ -70,14 +70,14 @@ Rádios fixadas (verificadas a 6 dez 2026 a partir de Portugal, todas https e a 
 
 ## TV em direto: fontes
 
-Só emissões oficiais, gratuitas e públicas. Verificado a 6 dez 2026 a partir de Portugal: HLS com `curl` (HTTP 200, `#EXTM3U`, variante e segmento a descarregar, cabeçalho CORS) e a tocar no Chrome sem cabeça; YouTube com a página `/live` do canal a mostrar um direto ativo e o oEmbed a responder 200 (incorporação permitida).
+Só emissões oficiais, gratuitas e públicas. Verificado a 6–7 dez 2026 a partir de Portugal: HLS com `curl` (HTTP 200, `#EXTM3U`, variante e segmento a descarregar, cabeçalho CORS) e a tocar no Chrome sem cabeça; YouTube com a página `/live` do canal a mostrar um direto ativo e o oEmbed a responder 200 (incorporação permitida).
 
 | Canal | Tipo | Fonte |
 |---|---|---|
 | RTP1 | Site oficial (abre noutro separador) | https://www.rtp.pt/play/direto/rtp1 |
-| RTP2 | Site oficial | https://www.rtp.pt/play/direto/rtp2 |
-| RTP Notícias | Site oficial | https://www.rtp.pt/play/direto/rtpnoticias |
-| RTP Memória | Site oficial | https://www.rtp.pt/play/direto/rtpmemoria |
+| RTP2 | Site oficial (abre noutro separador) | https://www.rtp.pt/play/direto/rtp2 |
+| RTP Notícias | HLS oficial, dentro da Cabine | https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/playlist.m3u8?DVR (página: https://www.rtp.pt/play/direto/rtpnoticias) |
+| RTP Memória | HLS oficial, dentro da Cabine | https://streaming-live.rtp.pt/liverepeater/smil:rtpmem.smil/playlist.m3u8 (página: https://www.rtp.pt/play/direto/rtpmemoria) |
 | Canal Parlamento (ARTV) | HLS (não é 24 h) | https://playout172.livextend.cloud/liveiframe/_definst_/liveartvabr/playlist.m3u8 (CDN livextend, a mesma que o canal.parlamento.pt usa) |
 | Euronews em Português | YouTube direto | canal UCUmEPYxmnyQDeRUcFkslmQw |
 | DW English | HLS | https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8 |
@@ -92,11 +92,14 @@ Só emissões oficiais, gratuitas e públicas. Verificado a 6 dez 2026 a partir 
 
 YouTube direto usa `youtube-nocookie.com/embed/live_stream?channel=<ID>`: toca o direto que o canal tiver nesse momento.
 
+RTP Notícias e RTP Memória tocam dentro da app com o hls.js. A CDN da RTP (`streaming-live.rtp.pt`) recusa pedidos com um `Referer` de outro sítio (dá 204); por isso, só nesses pedidos, o hls.js usa `referrerPolicy: 'same-origin'` (via `fetchSetup`; o XHR não deixa mudar o Referer). Não se altera a política de referrer do documento, para o YouTube continuar a funcionar. Se o canal falhar, o mosaico e o ecrã de erro têm a ligação «Abrir no RTP Play». O iframe do site rtp.pt não é usado: o RTP Play não permite ser incorporado noutro domínio.
+
+
 Postos de parte:
 
 | Canal | Porquê |
 |---|---|
-| RTP1/2/Notícias/Memória em HLS | Os streams do RTP Play exigem um código temporário (`?tk=…`) gerado pela página; sem ele dão 204. Ficam como ligação para o site oficial. |
+| RTP1 e RTP2 em HLS | Os streams atuais do RTP Play destes dois canais estão protegidos com DRM (FairPlay / Widevine). Ficam como ligação para o site da RTP. |
 | SIC Notícias, CNN Portugal | Sem direto grátis oficial (o canal da CNN Portugal no YouTube não tem direto). |
 | France 24 em HLS | A lista oficial aponta para variantes em `http://`, bloqueadas numa página https. Ficou o direto oficial no YouTube. |
 | NASA TV em HLS | O endereço antigo (`ntv1.akamaized.net`) dá 404 nas variantes; a NASA TV acabou. Ficou o direto da NASA no YouTube. |

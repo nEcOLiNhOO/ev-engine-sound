@@ -275,8 +275,26 @@
     return free.length ? free[Math.floor(rnd() * free.length)] : null;
   }
 
+
+  // Configuração do hls.js. Se referrerPolicy for dado, usa o FetchLoader e aplica-o
+  // só a esses pedidos (o XHR não deixa mudar o Referer).
+  function hlsLoaderConfig(base, opts) {
+    const cfg = Object.assign({ enableWorker: true, maxBufferLength: 20 }, base || {});
+    opts = opts || {};
+    const policy = opts.referrerPolicy;
+    if (policy === 'same-origin' || policy === 'no-referrer') {
+      cfg.progressive = true;
+      cfg.fetchSetup = function (context, initParams) {
+        return new Request(context.url, Object.assign({}, initParams || {}, { referrerPolicy: policy }));
+      };
+      // xhrSetup existe para a API do hls.js, mas um XHR não pode forçar Referer/referrerPolicy.
+      cfg.xhrSetup = function () {};
+    }
+    return cfg;
+  }
+
   return {
-    isHttps, isHlsUrl, normalizeStation, parseStations, buildSearchPath, mirrorList,
+    isHttps, isHlsUrl, hlsLoaderConfig, normalizeStation, parseStations, buildSearchPath, mirrorList,
     memoryStorage, makeStore, cycle,
     parseYouTube, parseTime, ytEmbedUrl, uploadsPlaylist,
     slideRow, move2048, emptyGrid, addRandomTile, canMove2048,

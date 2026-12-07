@@ -120,3 +120,10 @@ a.tile{text-decoration:none;color:inherit;border:1px solid var(--line);border-ra
 .view{grid-template-columns:240px minmax(0,1fr)}
 #view-youtube,#view-tv{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .content,.side,.playerCol,.rows{min-width:0}
+
+.tile-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+.play-link{display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:var(--blue);text-decoration:none;padding:8px 10px;min-height:44px;align-self:flex-start}
+.play-link:hover,.play-link:focus{text-decoration:underline}
+#tvPlayPage{margin-top:-4px}
+.placeholder.fail{flex-direction:column;gap:14px}
+.placeholder .play-link{min-height:56px;border:1px solid var(--line);border-radius:14px;padding:10px 16px;background:#16212b}

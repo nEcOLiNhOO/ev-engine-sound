@@ -91,16 +91,32 @@
     if (ch.kind === 'yt') return el('span', { class: 'badge blue', text: 'YOUTUBE' });
     return el('span', { class: 'badge', text: 'SITE OFICIAL' });
   }
+  function playPageLink(ch, cls) {
+    if (!ch || !ch.playPage) return null;
+    return el('a', { class: cls || 'play-link', href: ch.playPage, target: '_blank', rel: 'noopener' }, ['Abrir no RTP Play']);
+  }
+  function setPlayPageLink(ch) {
+    const a = $('tvPlayPage');
+    if (!a) return;
+    if (ch && ch.playPage) { a.href = ch.playPage; a.hidden = false; }
+    else { a.removeAttribute('href'); a.hidden = true; }
+  }
+  function tvTile(ch) {
+    const kids = [el('div', { class: 't-name', text: ch.name }), el('div', { class: 't-sub' }, [tvKindBadge(ch), ch.note || ''])];
+    if (ch.kind === 'site') {
+      return el('a', { class: 'tile', href: ch.url, target: '_blank', rel: 'noopener', role: 'button', 'data-id': ch.id }, kids);
+    }
+    const btn = el('button', { class: 'tile', 'data-id': ch.id, onclick: () => tvPlay(ch) }, kids);
+    const link = playPageLink(ch);
+    if (!link) return btn;
+    return el('div', { class: 'tile-wrap' }, [btn, link]);
+  }
   function renderTv() {
     const box = $('tvList'); box.textContent = '';
     ['Portugal', 'Internacional'].forEach(gname => {
       box.appendChild(el('h2', { class: 'rowtitle', text: gname }));
       const g = el('div', { class: 'grid' });
-      D.tv.filter(c => c.group === gname).forEach(ch => {
-        const kids = [el('div', { class: 't-name', text: ch.name }), el('div', { class: 't-sub' }, [tvKindBadge(ch), ch.note || ''])];
-        if (ch.kind === 'site') g.appendChild(el('a', { class: 'tile', href: ch.url, target: '_blank', rel: 'noopener', role: 'button', 'data-id': ch.id, }, kids));
-        else g.appendChild(el('button', { class: 'tile', 'data-id': ch.id, onclick: () => tvPlay(ch) }, kids));
-      });
+      D.tv.filter(c => c.group === gname).forEach(ch => g.appendChild(tvTile(ch)));
       box.appendChild(g);
     });
   }
@@ -113,19 +129,26 @@
   function tvStop() {
     if (!TV.current) return;
     tvCleanup(); TV.current = null; placeholder('tvScreen', 'Escolhe um canal.');
-    $('tvNow').textContent = 'Nenhum canal'; $('tvStop').disabled = true; U.setStatus('tvStatus', ''); tvMark();
+    $('tvNow').textContent = 'Nenhum canal'; $('tvStop').disabled = true; U.setStatus('tvStatus', ''); setPlayPageLink(null); tvMark();
   }
   function tvFail(ch, msg) {
     if (TV.current !== ch) return;
     tvCleanup();
-    placeholder('tvScreen', msg || 'Este canal não está disponível agora. Experimenta outro.');
+    const text = msg || 'Este canal não está disponível agora. Experimenta outro.';
+    const s = $('tvScreen'); s.textContent = '';
+    const box = el('div', { class: 'placeholder fail' }, [el('div', { text: text })]);
+    const link = playPageLink(ch);
+    if (link) box.appendChild(link);
+    s.appendChild(box);
     U.setStatus('tvStatus', msg || 'O canal ' + ch.name + ' não respondeu.', true);
+    setPlayPageLink(ch);
   }
   async function tvPlay(ch) {
     U.claimAudio('tv');
     tvCleanup();
     TV.current = ch; tvMark();
     $('tvNow').textContent = ch.name; $('tvStop').disabled = false;
+    setPlayPageLink(ch);
     const s = $('tvScreen'); s.textContent = '';
     if (ch.kind === 'yt') {
       s.appendChild(ytFrame(C.ytEmbedUrl({ type: 'channelLive', channel: ch.channel }, { origin: ORIGIN }), ch.name));
@@ -133,6 +156,7 @@
       return;
     }
     const v = el('video', { controls: true, playsinline: true, autoplay: true });
+    if (ch.referrerPolicy) v.setAttribute('referrerpolicy', ch.referrerPolicy);
     s.appendChild(v);
     U.setStatus('tvStatus', 'A ligar a ' + ch.name + '…');
     v.addEventListener('playing', () => { clearTimeout(TV.timer); if (TV.current === ch) U.setStatus('tvStatus', ch.name + ' · em direto'); });
@@ -144,7 +168,8 @@
       try { Hls = await U.loadHls(); } catch (e) { if (!useNative) throw e; }
       if (TV.current !== ch) return;
       if (Hls && Hls.isSupported()) {
-        const h = new Hls({ enableWorker: true, maxBufferLength: 20 });
+        const hlsOpts = C.hlsLoaderConfig({ enableWorker: true, maxBufferLength: 20 }, ch.referrerPolicy ? { referrerPolicy: ch.referrerPolicy } : {});
+        const h = new Hls(hlsOpts);
         TV.hls = h; let recovered = false;
         h.on(Hls.Events.ERROR, (_, d) => {
           if (!d || !d.fatal) return;

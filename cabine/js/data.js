@@ -23,11 +23,12 @@ window.CabineData = {
   ],
 
   // TV: hls = stream oficial em HLS; yt = direto oficial do canal no YouTube; site = abre o site oficial.
+  // referrerPolicy: só nos HLS da RTP (a CDN recusa um Referer de outro sítio). playPage = ligação de recurso para o RTP Play.
   tv: [
-    { id: 'rtp1', name: 'RTP1', group: 'Portugal', kind: 'site', url: 'https://www.rtp.pt/play/direto/rtp1', note: 'Abre o RTP Play' },
-    { id: 'rtp2', name: 'RTP2', group: 'Portugal', kind: 'site', url: 'https://www.rtp.pt/play/direto/rtp2', note: 'Abre o RTP Play' },
-    { id: 'rtpn', name: 'RTP Notícias', group: 'Portugal', kind: 'site', url: 'https://www.rtp.pt/play/direto/rtpnoticias', note: 'Abre o RTP Play' },
-    { id: 'rtpm', name: 'RTP Memória', group: 'Portugal', kind: 'site', url: 'https://www.rtp.pt/play/direto/rtpmemoria', note: 'Abre o RTP Play' },
+    { id: 'rtp1', name: 'RTP1', group: 'Portugal', kind: 'site', url: 'https://www.rtp.pt/play/direto/rtp1', note: 'Abre no site da RTP' },
+    { id: 'rtp2', name: 'RTP2', group: 'Portugal', kind: 'site', url: 'https://www.rtp.pt/play/direto/rtp2', note: 'Abre no site da RTP' },
+    { id: 'rtpn', name: 'RTP Notícias', group: 'Portugal', kind: 'hls', url: 'https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/playlist.m3u8?DVR', playPage: 'https://www.rtp.pt/play/direto/rtpnoticias', referrerPolicy: 'same-origin', note: 'Em direto' },
+    { id: 'rtpm', name: 'RTP Memória', group: 'Portugal', kind: 'hls', url: 'https://streaming-live.rtp.pt/liverepeater/smil:rtpmem.smil/playlist.m3u8', playPage: 'https://www.rtp.pt/play/direto/rtpmemoria', referrerPolicy: 'same-origin', note: 'Em direto' },
     { id: 'artv', name: 'Canal Parlamento', group: 'Portugal', kind: 'hls', url: 'https://playout172.livextend.cloud/liveiframe/_definst_/liveartvabr/playlist.m3u8', note: 'Só quando há emissão' },
     { id: 'eupt', name: 'Euronews PT', group: 'Portugal', kind: 'yt', channel: 'UCUmEPYxmnyQDeRUcFkslmQw', note: 'Direto no YouTube' },
     { id: 'dwen', name: 'DW English', group: 'Internacional', kind: 'hls', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8' },

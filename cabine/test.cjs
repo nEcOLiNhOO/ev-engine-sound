@@ -180,6 +180,27 @@ t('Cobra: anda, come, bate na parede e em si própria', () => {
   assert.strictEqual(C.snakeStep(self).alive, false);
 });
 
+/* HLS referrer (RTP) */
+t('hlsLoaderConfig aplica referrerPolicy só quando pedido', () => {
+  const plain = C.hlsLoaderConfig({ enableWorker: true, maxBufferLength: 12 });
+  assert.strictEqual(plain.enableWorker, true);
+  assert.strictEqual(plain.maxBufferLength, 12);
+  assert.strictEqual(plain.fetchSetup, undefined);
+  assert.strictEqual(plain.xhrSetup, undefined);
+  const bad = C.hlsLoaderConfig({}, { referrerPolicy: 'origin' });
+  assert.strictEqual(bad.fetchSetup, undefined);
+  const cfg = C.hlsLoaderConfig({ enableWorker: true }, { referrerPolicy: 'same-origin' });
+  assert.strictEqual(cfg.progressive, true);
+  assert.strictEqual(typeof cfg.fetchSetup, 'function');
+  assert.strictEqual(typeof cfg.xhrSetup, 'function');
+  const req = cfg.fetchSetup({ url: 'https://streaming-live.rtp.pt/liverepeater/x.m3u8' }, {});
+  assert.ok(req instanceof Request);
+  assert.strictEqual(req.url, 'https://streaming-live.rtp.pt/liverepeater/x.m3u8');
+  assert.strictEqual(req.referrerPolicy, 'same-origin');
+  const cfg2 = C.hlsLoaderConfig({}, { referrerPolicy: 'no-referrer' });
+  assert.strictEqual(cfg2.fetchSetup({ url: 'https://streaming-live.rtp.pt/a' }, {}).referrerPolicy, 'no-referrer');
+});
+
 /* Dados */
 t('dados: canais TV só https e IDs válidos', () => {
   global.window = {};
@@ -188,9 +209,36 @@ t('dados: canais TV só https e IDs válidos', () => {
   D.tv.forEach(ch => {
     if (ch.kind === 'yt') assert.match(ch.channel, /^UC[\w-]{22}$/, ch.name);
     else assert.match(ch.url, /^https:\/\//, ch.name);
+    if (ch.playPage) assert.match(ch.playPage, /^https:\/\//, ch.name);
   });
   D.ytRows.forEach(r => r.items.forEach(i => assert.match(i.channel, /^UC[\w-]{22}$/, i.name)));
   assert.strictEqual(new Set(D.radioPins.map(p => p.id)).size, D.radioPins.length);
+});
+t('dados: RTP Notícias e Memória em HLS oficial; RTP1 e RTP2 no site da RTP', () => {
+  const D = global.window.CabineData;
+  const n = D.tv.find(c => c.id === 'rtpn');
+  const m = D.tv.find(c => c.id === 'rtpm');
+  const r1 = D.tv.find(c => c.id === 'rtp1');
+  const r2 = D.tv.find(c => c.id === 'rtp2');
+  assert.strictEqual(n.kind, 'hls');
+  assert.strictEqual(n.url, 'https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/playlist.m3u8?DVR');
+  assert.strictEqual(n.playPage, 'https://www.rtp.pt/play/direto/rtpnoticias');
+  assert.strictEqual(n.referrerPolicy, 'same-origin');
+  assert.strictEqual(m.kind, 'hls');
+  assert.strictEqual(m.url, 'https://streaming-live.rtp.pt/liverepeater/smil:rtpmem.smil/playlist.m3u8');
+  assert.strictEqual(m.playPage, 'https://www.rtp.pt/play/direto/rtpmemoria');
+  assert.strictEqual(m.referrerPolicy, 'same-origin');
+  assert.strictEqual(r1.kind, 'site');
+  assert.strictEqual(r1.url, 'https://www.rtp.pt/play/direto/rtp1');
+  assert.match(r1.note, /site da RTP/);
+  assert.strictEqual(r2.kind, 'site');
+  assert.strictEqual(r2.url, 'https://www.rtp.pt/play/direto/rtp2');
+  assert.match(r2.note, /site da RTP/);
+  D.tv.forEach(ch => {
+    const u = (ch.url || '') + (ch.playPage || '');
+    assert.ok(!/rtpClean/i.test(u), ch.name + ' não deve usar o caminho DRM rtpClean');
+    assert.ok(!/smil:rtp1HD/i.test(u) && !/smil:rtp2(?:HD)?\.smil/i.test(u), ch.name + ' não deve usar fallbacks não documentados da RTP1/2');
+  });
 });
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
